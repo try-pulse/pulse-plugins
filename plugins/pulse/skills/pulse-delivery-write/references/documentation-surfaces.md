@@ -43,7 +43,7 @@ When creating an entity that needs documentation, prefer the **single-call** pat
 
 For updates, the same field works on `pulse_save_*` with an id or query: pass `main_document.body`. MCP first reads the entity's current main doc and, when there is one, uploads with `content_id=<its stable root>` — the backend rolls a new **version** in place, so the root id, the attachment and `main_doc_id` all stay put. Only when the entity has no main doc yet does MCP upload with `attachments=[is_main_doc:true]` to create and pin one. The response reports which happened via `main_document_request.mode` (`version` or `create`).
 
-Never revise a main doc by attaching a *second* document: `attach` is insert-only server-side (it 409s on an existing attachment and cannot flip `is_main_doc`), and the obvious cleanup — detaching the old doc — clears the entity's `main_doc_id`, because the server reads that decision off the attachment's own flag rather than off `main_doc_id`. Revise through `main_document.body` or `pulse_save_document`.
+When editing a main doc you already read, use `pulse_save_document` on its `main_doc_id` and pass the read's `document.version` as `expected_version`. If the version changed, read the current body and reapply the edit. Keep the existing attachment: `attach` is insert-only and detaching a main doc clears the entity's `main_doc_id`.
 
 ### Mentions & entity references in bodies
 

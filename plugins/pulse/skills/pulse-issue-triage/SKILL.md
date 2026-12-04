@@ -32,7 +32,7 @@ Primary resource:
    - Use `milestone_ids` to triage issues belonging to a specific project milestone (resolve via `pulse_list_milestones`; the milestone list returns `name`, derived `status` / `is_current`, and `stats.total_issues / done_issues / progress` rolled up from these same issues).
    - Use `dependency_states=['blocked']` to find work with a blocker relation — but read it as "has a dependency", not "is stuck": the backend derives it from the relation arrays alone, so every blocker may already be `done`. Confirm against the blockers' own statuses before reporting anything as blocked.
    - Use the date bounds instead of paging and filtering client-side: `due_before` for overdue/upcoming, `completed_after` for what shipped since a date, `updated_before` for stale work.
-   - Use `include_sub_issues=true` when parent/child execution structure matters.
+   - Decide whether counts cover parents only or both parents and children. `include_sub_issues=true` includes children in the flat list. Use `pulse_get_sub_issues` for a known parent's children.
    - For "top" / "most important" issues, use `sort="priority"` and
      `sort_order="asc"` (`urgent -> high -> medium -> low -> no_priority`).
      Do not start with descending and issue a second corrective read.
@@ -64,7 +64,7 @@ When the question is "how is the backlog distributed" rather than "show me the r
 
 - Assignee load: `stats:[{aggregation:"count", group_by:"assignee_id"}]` with a `team_id` or `project_id` filter.
 - Bug distribution: `stats:[{aggregation:"count", group_by:"priority"}]` plus `filters:[{field:"type", operator:"eq", value:"bug"}]`.
-- Status × priority heatmap: `pulse_analytics_chart { chartType:"bar", slice:"status", segment:"priority" }`.
+- Status × priority bar chart: `pulse_analytics_chart { entity:"issues", chartType:"bar", measure:{aggregation:"count"}, slice:"status", segment:"priority" }`.
 - Note: `issues` analytics support count-only (no numeric measure field). For per-row inspection of cycle-time or recent throughput, fall back to `pulse_list_issues` with date filters.
 - For a current-cycle review, call `pulse_list_cycles(status="active")` first. Use its issue counts for progress and its returned id in `pulse_list_issues(cycle_ids:[id])` for rollover candidates. If no active cycle exists—or multiple teams have one—say so or ask which team; never treat a workspace-wide issue list as a cycle.
 

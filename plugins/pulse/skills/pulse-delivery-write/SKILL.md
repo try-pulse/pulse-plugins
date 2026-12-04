@@ -66,7 +66,7 @@ When you do confirm, show the resolved plan, not a question:
 The SESSION block already tells you who you are — compare against the entity's
 `owner_id` / `assignee_id` / `reporter_id` rather than calling
 `pulse_get_current_user`. For a delete on an entity the user does not own,
-confirm twice: once showing exactly what will be deleted, once asking outright.
+show what will be deleted and request one explicit approval for that scope.
 
 ### Safety rules
 
@@ -131,7 +131,7 @@ One `pulse_save_*` tool per entity creates (no id) or updates (with an id or que
 | Project (epic) | `pulse_save_project`, `pulse_delete_project` | Lifecycle `status` is `idea … canceled` (default `idea`), never an issue status; health is posted with `pulse_save_status_update`; `owner_name: "me"` works. |
 | Issue | `pulse_save_issue`, `pulse_delete_issue` | `assignee_name: "me"`; `cycle_name` may need team/project context; relationship arrays replace on update — use `clear_*`, never fake empty values. |
 | Initiative | `pulse_save_initiative`, `pulse_delete_initiative` | `status` is lifecycle, health is `latest_status`; links to one objective and m:n key results; `clear_objective` / `clear_key_results` / `clear_projects` / `clear_target_date`. |
-| Objective | `pulse_save_objective`, `pulse_delete_objective` | `team_name` required at create; `description` takes 2000 chars of Markdown; `progress` is server-computed — never write it; delete cascades to its key results (confirm twice if not yours); key results are created separately. |
+| Objective | `pulse_save_objective`, `pulse_delete_objective` | `team_name` required at create; `description` takes 2000 chars of Markdown; `progress` is server-computed; deletion cascades to its key results, so include them in the approval scope. |
 | Key result | `pulse_save_key_result`, `pulse_delete_key_result` | `objective_name` required at create and immutable; `stepwise|cumulative|average_based` need `period_type`, `threshold_based` needs `min_threshold` (validated before the call); a linked metric owns `current_value`. |
 | Metric | `pulse_save_metric`, `pulse_record_metric_value` (one value, or `entries` for several), `pulse_delete_metric` | Never change a value through `pulse_save_metric` — record one; deleting a linked metric returns 409 until its key results are detached (`pulse_list_metric_key_results`). |
 | Document | `pulse_save_document`, `pulse_attach_document`, `pulse_detach_document`, `pulse_delete_document` | Main doc = `main_document` on the save tool, or attach with `is_main_doc: true` (attach is insert-only: it never demotes an existing main doc, so revise through `main_document.body`); a body update rolls a new version in place; images, videos and files go through `pulse_upload_file`; delete is soft. |

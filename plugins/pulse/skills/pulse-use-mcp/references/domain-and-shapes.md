@@ -156,9 +156,8 @@ when suitable.
 
 ## Filter and Relationship Semantics
 
-- Multi-select `is` -> API `in`
-- Multi-select `is_not` -> API `ne`
-- `include_sub_issues=true` mirrors the Pulse app behavior for nested issue views
+- For fields that offer multi-select operators, `is` maps to API `in` and `is_not` to `ne`. Some only offer inclusion.
+- `include_sub_issues=true` makes parent and child rows eligible in the flat list
 - Objective relationships: parent `north_star`, optional linked `initiative`, downward `key_results[]` (server-populated)
 - Key result relationships: required parent `objective_id` (immutable after create), optional `metric_id`/`metric_name`, m:n `initiatives[]`
 - Metric relationships: linked KRs point to the metric through `metric_id`; use `pulse_list_metric_key_results` to audit links before deleting a metric

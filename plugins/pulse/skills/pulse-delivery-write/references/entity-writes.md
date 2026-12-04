@@ -53,7 +53,7 @@ Objective mutations can set or clear:
 
 Notes:
 - `progress` is server-computed from the weighted average of the objective's key results — never write it.
-- Deleting an objective cascades to all of its key results. Treat delete as ownership-sensitive: confirm twice before calling `pulse_delete_objective` on an objective you don't own.
+- Deleting an objective cascades to all of its key results. Include the affected key results when requesting approval for `pulse_delete_objective`.
 - Key results are NOT created in the objective payload. Create the objective first, then attach KRs with `pulse_save_key_result` using `objective_id` or `objective_name`.
 
 ## Key Result Writes

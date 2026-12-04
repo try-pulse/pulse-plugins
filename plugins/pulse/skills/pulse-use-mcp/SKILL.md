@@ -108,20 +108,15 @@ from here. This is only the entry-point map:
 | Counts, charts, trends | `pulse_analytics_stats` / `pulse_analytics_chart` |
 | Open-ended context | `pulse_discover_knowledge` → `pulse_read_knowledge(entities:[…])` |
 
-> The server can expose a narrowed toolset (`PULSE_MCP_TOOLSETS` /
-> `?toolsets=core,docs`). If a tool you expect is missing from `tools/list` (or
-> from a `tool_search` for its family, on hosts that defer tools), its toolset
-> is not enabled for this session — say so rather than working around it.
+> Connections can narrow toolsets with `PULSE_MCP_TOOLSETS` or `?toolsets=core,docs`.
+> If discovery cannot find a tool, say it is unavailable in this session.
 
 Notes that are not obvious from the schemas:
 
 - For "top", "most important", or "highest priority" issues, use
   `pulse_list_issues(sort="priority", sort_order="asc")`. Priority is ranked
   `urgent -> high -> medium -> low -> no_priority`; descending is the reverse.
-- Do not repeat a successful list to repair ordering. Separate families, filters,
-  sorts, pages and comparison views need separate calls; retain those results.
-- If one requested list is empty, report that briefly and continue with the
-  other requested lists or single-entity reads. Do not repeat the empty lookup.
+- Reuse successful and empty list results. Use separate calls for distinct filters, sorts or pages.
 - `pulse_save_issue` returns `id`, `code` and
   `main_doc_id` — never follow a write with a list call just to learn the code.
 
@@ -181,7 +176,8 @@ resolved ids and a workspace-scoped link.
 
 Entry points for the inbox and the full relationship table: [references/domain-and-shapes.md](references/domain-and-shapes.md).
 
-- Multi-select `is` → API `in`, `is_not` → `ne`; `include_sub_issues=true` mirrors the app's nested view.
+- Where a multi-select field exposes an operator, `is` → API `in` and `is_not` → `ne`. Some fields only accept inclusion.
+- `include_sub_issues=true` includes parent and child rows in the flat issue list. Use `include_sub_issues=false` for top-level rows or `pulse_get_sub_issues` for a known parent's children. An explicit `parent_ids` filter takes precedence.
 - Relationship arrays REPLACE on update; `add_*` / `remove_*` change one member; `clear_*` empties the set.
 - Comments and reactions use `target_type: issue` for issues — `request` is only for intake requests.
 
@@ -192,7 +188,7 @@ Per-tool `detail` tiers, `result_entities`, label catalog rules and the document
 
 - Rows carry ids; the page-level `result_entities` carries the names. Ask for `detail: "full"` only for a field the trimmed shape drops.
 - Keep `limit` at 20 unless you need more; it controls page size, not total scope. A result over ~100k characters is truncated; recover omitted detail before relying on it.
-- `pulse_discover_knowledge` returns excerpts — read the hits with ONE `pulse_read_knowledge` call (`entities: [...]`, max 10) before answering, and cite them.
+- Batch Knowledge hits with `pulse_read_knowledge(entities: [...])` (up to 10). Follow each needed body's continuation and cite the sources used.
 - Search the matching list tool before creating. Titles, labels, descriptions and document surfaces follow the linked reference.
 
 

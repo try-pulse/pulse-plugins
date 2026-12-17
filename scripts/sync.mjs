@@ -82,8 +82,18 @@ function fail(msg) {
 
 async function load(src) {
   if (/^https:\/\//.test(src)) {
-    const res = await fetch(src, { redirect: 'error' })
-    if (!res.ok) fail(`GET ${src} -> ${res.status}`)
+    let res
+    try {
+      res = await fetch(src, { redirect: 'error' })
+    } catch (err) {
+      const code = String(err.cause?.code ?? 'network error')
+      if (process.env.GITHUB_ACTIONS && /^[A-Z0-9_]+$/.test(code)) console.error(`::error::Bundle download failed (${code})`)
+      fail(`GET ${src} failed: ${code}`)
+    }
+    if (!res.ok) {
+      if (process.env.GITHUB_ACTIONS) console.error(`::error::Bundle download returned HTTP ${res.status}`)
+      fail(`GET ${src} -> ${res.status}`)
+    }
     return Buffer.from(await res.arrayBuffer())
   }
   return readFileSync(src)

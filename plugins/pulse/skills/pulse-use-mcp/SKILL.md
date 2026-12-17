@@ -11,11 +11,7 @@ Use this skill before any non-trivial Pulse MCP task.
 
 Avoid redundant round trips; batch independent reads and pass names directly:
 
-- **Pass human names, not ids.** Every create/update tool takes `team_name`,
-  `project_name`, `assignee_name` (`"me"` works), `objective_name`,
-  `parent_issue_query`, `milestone_query` and label names, and resolves them
-  **concurrently server-side with a 5-minute cache**. Call selectors only after
-  `ambiguous` or `not_found`; the error lists candidates.
+- Pass names directly where supported. Use selectors for ID-only inputs, unresolved names or disambiguation.
 - **Workspace scope is already resolved; project scope is not.** The Pulse server instructions end in a SESSION
   block naming the current user, the active workspace, and that workspace's
   teams. Hosts that show MCP instructions directly put it there; hosts that
@@ -150,7 +146,7 @@ Use supported project/team/initiative filters; expand repos only for evidenced d
    Never answer from discover snippets alone; read the body. If nothing matches
    and the work is genuinely new, say so and proceed from the user's input.
 
-3. **Act** — call the primary tool with human names. Do not pre-resolve.
+3. **Act** — use the primary tool with supported names.
 
 4. **Trust the normalized metadata** the response echoes back:
    `applied_filters`, `name_resolution` (what each name bound to),

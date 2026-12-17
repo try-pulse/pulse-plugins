@@ -1,6 +1,6 @@
 ---
 name: pulse-delivery-write
-description: "Use this when the task is to create, update or delete Pulse work — objectives, key results, metrics, initiatives, projects, issues, milestones, documents: 'create an issue', 'move to QA', 'reassign', 'record KR progress', 'attach doc', 'delete duplicate'. Resolves names server-side, checks duplicates, confirms before mutating. Not for reviews or for a whole structure (pulse-plan-bootstrap)."
+description: "Use this when the task is to create, update or delete Pulse work — objectives, key results, metrics, initiatives, projects, issues, milestones, documents: 'create an issue', 'move to QA', 'reassign', 'record KR progress', 'attach doc', 'delete duplicate'. Resolves names server-side, checks duplicates, confirms sensitive writes. Not for reviews or for a whole structure (pulse-plan-bootstrap)."
 ---
 
 # Create / Update / Delete Delivery Objects
@@ -142,10 +142,10 @@ One `pulse_save_*` tool per entity creates (no id) or updates (with an id or que
 
 1. Establish scope and identify the target entity.
 2. When the content needs judgement, search Knowledge (`pulse_discover_knowledge`) and read the best sources in one batched `pulse_read_knowledge({entities: [...]})` before deciding title, type, labels, scope, or acceptance criteria. Skip it for a mechanical change to a named entity.
-3. Search for duplicates (list + keyword) — skip creation if one already exists.
-4. Pass the referenced names straight to the write tool — it resolves them concurrently.
-5. Build and present the confirmation summary to the user, including Knowledge sources used and any low-confidence or unrelated Knowledge results.
-6. Wait for user approval.
+3. Before creating, check for duplicates (list + keyword).
+4. Pass names directly where supported. Use selectors for ID-only inputs, unresolved names or disambiguation.
+5. When confirmation is required above, show the resolved plan and any material uncertainties.
+6. Wait for that approval before proceeding.
 7. Perform the write with the smallest explicit change set.
 8. If the entity needs a full doc (spec, background, acceptance criteria), create a `type=document` and attach as main doc.
 9. Check returned `name_resolution` and normalized entity payload.

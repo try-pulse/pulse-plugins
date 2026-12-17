@@ -51,7 +51,7 @@ Offer these read-only starters and let the user pick:
 - $pulse:pulse-project-risk-review — find at-risk projects and why.
 - $pulse:pulse-cadence — check what is drifting and whether an update is due.
 
-Say that Pulse writes (creating, updating, deleting) always ask first.
+Explain the approval policy. Confirm before deleting, changing someone else’s entity, writing more than three entities, or changing ownership, sharing or visibility. A directly requested single create or update can proceed without another prompt when none applies and the host permits it.
 
 Optionally call `pulse_list_repos` to tell the user whether code questions will
 work. An empty list means the workspace has not granted repository access — not

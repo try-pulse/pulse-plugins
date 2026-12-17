@@ -22,6 +22,7 @@ Notes:
 - Project health is separate: post `on_track | at_risk | off_track` through `pulse_save_status_update`, never in the lifecycle `status` field.
 - `owner_name` can use aliases like `me`
 - dependency project names should be resolved before summarizing the result
+- To delete a project, call `pulse_get_project` with `deletion_impact: true`. Show the exact project and its linked issue and milestone counts. If `can_delete` is true, get approval and pass the preview's `project_id` and `confirmation_token` to `pulse_delete_project`. An expired or stale preview requires a fresh preview and approval.
 
 ### Personal Projects
 

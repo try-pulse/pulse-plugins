@@ -130,6 +130,11 @@ Use supported project/team/initiative filters; expand repos only for evidenced d
    `workspace_id`; the `WORKSPACE_REQUIRED` error lists the options, so you never
    need `pulse_get_current_workspace` to recover.
 
+   For team issues in external queues, Pulse is authoritative. Match the MCP
+   connection, workspace and team before reading. Deduplicate by workspace and
+   issue ID. Keep the returned `app_url` and reuse the current owner. Refresh
+   the issue before acting. Local completion never authorizes a tracker update.
+
 2. **Knowledge — when the question is open-ended.** Run
    `pulse_discover_knowledge`, then `pulse_read_knowledge` (batch the hits with
    `entities: [...]`) for: status questions, planning, portfolio or risk
